@@ -41,7 +41,7 @@
 
 \color{black}
 \pagecolor{steel}
-\sffamily
+\renewcommand{\familydefault}{\sfdefault}
 
 \newcommand\pitchFinal{
   \slide{
