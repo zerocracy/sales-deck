@@ -121,4 +121,9 @@ make --no-print-directory logo.svg palette.tex
 cmp "${REMOTE}/logo.svg" logo.svg
 cmp expected.tex palette.tex
 test "$(wc -l < builds.txt)" -eq "$((3 * ${#pdfs[@]}))"
+printf '.mint{color:#3aF}.label{color:red}.ink{color:#102030}.alpha{color:#12345678}.space{color:#102030 }.force{color:#223344!important}\n' > "${REMOTE}/palette.css"
+make --no-print-directory palette.tex
+printf '\\definecolor{mint}{HTML}{33aaFF}\n\\definecolor{ink}{HTML}{102030}\n\\definecolor{space}{HTML}{102030}\n\\definecolor{force}{HTML}{223344}\n' > expected.tex
+cmp expected.tex palette.tex
+
 echo 'PASS: remote assets refresh, unchanged content skips rebuild, failures preserve generated output, CI assets prepare without LaTeX'
