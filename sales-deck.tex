@@ -6,7 +6,7 @@
 \begin{document}
 
 \slide{
-  \includesvg[width=4em]{logo.svg} \par
+  \pitchLogo{4em} \par
   \vspace{1em}
   Our data reveals the \emph{true impact} of every developer, empowering you to \emph{gamify} performance and \emph{reward} excellence.\par
   \vspace{1em}
@@ -43,7 +43,7 @@
   \centering
   \begin{tikzpicture}
     [node distance=6em, every edge/.style={draw, line width=.1em, -{triangle 45}}, usd/.style={fill=steel, inner sep=-.2em}]
-    \node[] (logo) {\includesvg[width=3em]{logo.svg}};
+    \node[] (logo) {\pitchLogo{3em}};
     \node[left of=logo] (you) {You};
     \node[above right of=logo] (c1) {\parbox{3em}{Java Dev}};
     \node[right of=logo] (c2) {\parbox{3em}{Python Dev}};

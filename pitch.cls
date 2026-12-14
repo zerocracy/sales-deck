@@ -32,6 +32,10 @@
 
 \renewcommand\emph[1]{\textcolor{red}{#1}}
 
+% Each deck exports its own copy of the logo during parallel builds.
+\newcommand\pitchLogo[1]{%
+  \includesvg[width=#1,inkscapename=\jobname-logo]{logo.svg}}
+
 \newcommand\slide[1]{%
   \pagebreak\topskip0pt\vspace*{\fill}%
   \begin{center}\LARGE%
