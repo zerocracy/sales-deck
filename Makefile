@@ -8,6 +8,8 @@ SHELL=bash
 
 all: sales-deck.pdf founder-pitch.pdf
 
+palette_pattern := \.[a-zA-Z0-9_-]+\{color:.[0-9a-fA-F]+
+
 logo.svg: FORCE
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
@@ -20,6 +22,7 @@ palette.css: FORCE
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
 	wget --quiet -O "$${temp}" https://www.zerocracy.com/css/palette.css
+	grep -Eq '$(palette_pattern)' "$${temp}" || { echo 'No colors in the downloaded palette' >&2; exit 1; }
 	if ! cmp -s "$${temp}" "$@"; then
 		mv "$${temp}" "$@"
 	fi
@@ -27,7 +30,7 @@ palette.css: FORCE
 palette.tex: palette.css Makefile
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
-	grep -oE '\.[a-zA-Z0-9_-]+\{color:.[0-9a-fA-F]+' < "$<" | sed -E 's/\.([a-zA-Z0-9_-]+)\{color:.([0-9a-fA-F]+)/\\definecolor{\1}{HTML}{\2}/' > "$${temp}"
+	grep -oE '$(palette_pattern)' < "$<" | sed -E 's/\.([a-zA-Z0-9_-]+)\{color:.([0-9a-fA-F]+)/\\definecolor{\1}{HTML}{\2}/' > "$${temp}"
 	if ! cmp -s "$${temp}" "$@"; then
 		mv "$${temp}" "$@"
 	fi
