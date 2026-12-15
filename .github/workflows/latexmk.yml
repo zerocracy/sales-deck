@@ -31,6 +31,10 @@ jobs:
             find /usr/local/texlive -path '*/paratype/*.otf' -exec cp -t /usr/local/share/fonts/ {} +
             fc-cache -f
       - run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          bash test-fonts.sh
+      - run: |
           mkdir gh-pages
           cp sales-deck.pdf gh-pages
       - uses: JamesIves/github-pages-deploy-action@v4.9.0
