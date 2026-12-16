@@ -122,3 +122,18 @@ cmp "${REMOTE}/logo.svg" logo.svg
 cmp expected.tex palette.tex
 test "$(wc -l < builds.txt)" -eq "$((3 * ${#pdfs[@]}))"
 echo 'PASS: remote assets refresh, unchanged content skips rebuild, failures preserve generated output, CI assets prepare without LaTeX'
+
+git init --quiet
+cp "${root}/.gitignore" .gitignore
+printf '/.opencode/\n' >> .git/info/exclude
+mkdir -p .opencode/notes
+printf 'keep these notes\n' > .opencode/README.md
+cp .opencode/README.md .opencode/notes/draft.aux
+touch sales-deck.aux
+make --no-print-directory clean
+grep -Fxq 'keep these notes' .opencode/README.md
+grep -Fxq 'keep these notes' .opencode/notes/draft.aux
+for artifact in sales-deck.aux "${pdfs[@]}"; do
+    test ! -e "${artifact}"
+done
+echo 'PASS: clean removes build output and keeps local project notes'
