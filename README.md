@@ -38,3 +38,7 @@ gem install texsc texqc
 ```
 
 The asset refresh regressions can also run without LaTeX: `make test-assets`.
+
+After `make`, `bash test-fonts.sh` uses `pdffonts` from Poppler to check
+that both PDFs set their text in PT Sans and that the sales deck keeps
+PT Mono for URLs.

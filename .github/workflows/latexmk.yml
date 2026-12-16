@@ -44,6 +44,10 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/founder-pitch-committed.pdf.txt" founder-pitch.pdf.txt
       - run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          bash test-fonts.sh
+      - run: |
           mkdir gh-pages
           cp sales-deck.pdf gh-pages
       - uses: JamesIves/github-pages-deploy-action@v4.9.0
