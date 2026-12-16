@@ -105,18 +105,29 @@ for asset in logo.svg palette.css; do
     test -z "$(find . -name "${asset}.??????" -print)"
 done
 
+cp palette.css expected.css
 printf 'invalid palette' > "${REMOTE}/palette.css"
 if make --no-print-directory all; then
     echo 'A palette without color definitions must fail the build' >&2
     exit 1
 fi
+cmp expected.css palette.css
+test -z "$(find . -name 'palette.css.??????' -print)"
 cmp expected.tex palette.tex
 check_pdfs
 test "$(wc -l < builds.txt)" -eq "$((3 * ${#pdfs[@]}))"
 test -z "$(find . -name 'palette.tex.??????' -print)"
 
+rm palette.css
+if make --no-print-directory palette.css; then
+    echo 'A first download without any colors must fail' >&2
+    exit 1
+fi
+test ! -e palette.css
+test -z "$(find . -name 'palette.css.??????' -print)"
+
 printf '.steel{color:#445566}\n' > "${REMOTE}/palette.css"
-rm logo.svg palette.css palette.tex
+rm logo.svg palette.tex
 make --no-print-directory logo.svg palette.tex
 cmp "${REMOTE}/logo.svg" logo.svg
 cmp expected.tex palette.tex
