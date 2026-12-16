@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 .SHELLFLAGS=-e -o pipefail -c
+.DELETE_ON_ERROR:
 .ONESHELL:
 SHELL=bash
 .PHONY: all test test-assets clean FORCE
@@ -36,6 +37,7 @@ palette.tex: palette.css Makefile
 	latexmk -pdf -latexoption=-interaction=errorstopmode -latexoption=-halt-on-error $<
 
 test: test-assets
+	bash test-pdf-retry.sh
 
 test-assets:
 	bash test-assets.sh
