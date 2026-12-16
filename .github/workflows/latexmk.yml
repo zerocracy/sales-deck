@@ -19,7 +19,9 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - run: make test-assets logo.svg palette.tex
+      - run: |
+          make test-assets logo.svg palette.tex
+          mv founder-pitch.pdf "$RUNNER_TEMP/founder-pitch-committed.pdf"
       - uses: yegor256/latexmk-action@0.20.0
         with:
           opts: -pdf sales-deck.tex founder-pitch.tex
@@ -30,6 +32,17 @@ jobs:
             find /usr/local/texlive -path '*/paratype/*.ttf' -exec cp -t /usr/local/share/fonts/ {} +
             find /usr/local/texlive -path '*/paratype/*.otf' -exec cp -t /usr/local/share/fonts/ {} +
             fc-cache -f
+      - name: Check the text of the tracked founder pitch
+        shell: bash
+        run: |
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --yes --no-install-recommends poppler-utils
+          fi
+          for pdf in "$RUNNER_TEMP/founder-pitch-committed.pdf" founder-pitch.pdf; do
+            pdftotext -raw "$pdf" - | tr -s '[:space:]' '\n' > "$pdf.txt"
+          done
+          diff -u "$RUNNER_TEMP/founder-pitch-committed.pdf.txt" founder-pitch.pdf.txt
       - run: |
           mkdir gh-pages
           cp sales-deck.pdf gh-pages
