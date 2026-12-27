@@ -72,9 +72,10 @@
 
 \slide{
   \centering
-  \newcommand\high{\textcolor{green}{\(\bullet\)}}
-  \newcommand\soso{\textcolor{orange}{\(\bullet\)}}
-  \newcommand\low{\textcolor{red}{\(\bullet\)}}
+  \newcommand\rating[2]{{\small\textcolor{#1}{\(\bullet\)}\,#2}}
+  \newcommand\high{\rating{green}{High}}
+  \newcommand\soso{\rating{orange}{Medium}}
+  \newcommand\low{\rating{red}{Low}}
   \newcommand\hico[2]{\parbox[b]{2.1em}{\centering\includegraphics[width=2em]{#1} \\ {\scriptsize #2\par}}}
   \newcommand\criteria[2]{\parbox{7em}{\raggedright #1 \\ {\scriptsize #2\par}\vspace{.4em}}}
   \newcommand\because[1]{\parbox{8em}{\small\raggedright #1\par}}
@@ -84,7 +85,7 @@
     & \hico{india-flag.pdf}{Outsourcing and outstaffing}
     & \hico{handshake.pdf}{Fixed-price sub-contracts}
     & \hico{upwork.pdf}{Freelancers paid by time}
-    & \hico{logo.pdf}{} \\
+    & \hico{logo.pdf}{Zerocracy} \\
   \midrule
   \criteria{Predictability}{Do you know when it'll be done?}
     & \soso & \soso & \low & \low & \high
