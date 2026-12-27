@@ -23,11 +23,17 @@ and
 [`texqc`](https://rubygems.org/gems/texqc)
 installed.
 
-macOS:
+On macOS, install the download and SVG tools and the three fonts
+used by `pitch.cls`. Put [Homebrew's GNU Make](https://formulae.brew.sh/formula/make)
+first on the current shell's path so the asset tests also use it
+when they call `make` again.
 
 ```bash
-brew install aspell texlive
+brew install aspell make texlive wget
+brew install --cask inkscape font-pt-mono font-pt-sans font-pt-serif
 gem install texsc texqc
+export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+make
 ```
 
 Linux (Ubuntu/Debian):
