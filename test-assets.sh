@@ -57,7 +57,7 @@ check_pdfs() {
 printf 'old logo' > logo.svg
 printf '.steel{color:#010203}\n' > palette.css
 printf '\\definecolor{steel}{HTML}{010203}\n' > palette.tex
-touch -t 200001010000 logo.svg palette.css palette.tex Makefile
+touch -t 200001010000 logo.svg palette.css palette.tex Makefile .latexmkrc
 for pdf in "${pdfs[@]}"; do
     touch -t 200001010000 "${pdf%.pdf}.tex"
     printf 'old PDF' > "${pdf}"
@@ -106,6 +106,19 @@ for asset in logo.svg palette.css; do
     test -z "$(find . -name "${asset}.??????" -print)"
 done
 
+for asset in logo.svg palette.css; do
+    cp "${REMOTE}/${asset}" saved-asset
+    : > "${REMOTE}/${asset}"
+    if make --no-print-directory all; then
+        echo "An empty ${asset} download must fail the build" >&2
+        exit 1
+    fi
+    cmp saved-asset "${asset}"
+    check_pdfs
+    test -z "$(find . -name "${asset}.??????" -print)"
+    mv saved-asset "${REMOTE}/${asset}"
+done
+
 printf 'invalid palette' > "${REMOTE}/palette.css"
 if make --no-print-directory all; then
     echo 'A palette without color definitions must fail the build' >&2
@@ -122,4 +135,19 @@ make --no-print-directory logo.svg palette.tex
 cmp "${REMOTE}/logo.svg" logo.svg
 cmp expected.tex palette.tex
 test "$(wc -l < builds.txt)" -eq "$((3 * ${#pdfs[@]}))"
+printf '.mint{color:#3aF}.label{color:red}.ink{color:#102030}.alpha{color:#12345678}.space{color:#102030 }.force{color:#223344!important}\n' > "${REMOTE}/palette.css"
+make --no-print-directory palette.tex
+printf '\\definecolor{mint}{HTML}{33aaFF}\n\\definecolor{ink}{HTML}{102030}\n\\definecolor{space}{HTML}{102030}\n\\definecolor{force}{HTML}{223344}\n' > expected.tex
+cmp expected.tex palette.tex
+
 echo 'PASS: remote assets refresh, unchanged content skips rebuild, failures preserve generated output, CI assets prepare without LaTeX'
+
+touch -t 200001020000 logo.svg palette.css palette.tex
+touch -t 200001030000 sales-deck.pdf founder-pitch.pdf
+builds=$(wc -l < builds.txt)
+make --no-print-directory all
+test "$(wc -l < builds.txt)" -eq "${builds}"
+touch -t 200001040000 .latexmkrc
+make --no-print-directory all
+test "$(wc -l < builds.txt)" -eq "$((builds + ${#pdfs[@]}))"
+echo 'PASS: both decks rebuild after the latexmk configuration changes'

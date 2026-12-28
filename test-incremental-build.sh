@@ -32,8 +32,8 @@ printf 'same logo' > logo.svg
 printf '.steel{color:#010203}\n' > palette.css
 printf '\\definecolor{steel}{HTML}{010203}\n' > palette.tex
 printf 'old class' > pitch.cls
-touch sales-deck.tex founder-pitch.tex
-touch -t 200001010000 Makefile logo.svg palette.css palette.tex pitch.cls sales-deck.tex founder-pitch.tex
+touch .latexmkrc sales-deck.tex founder-pitch.tex
+touch -t 200001010000 Makefile .latexmkrc logo.svg palette.css palette.tex pitch.cls sales-deck.tex founder-pitch.tex
 for pdf in sales-deck.pdf founder-pitch.pdf; do
   cp pitch.cls "$pdf"
   touch -t 200001020000 "$pdf"

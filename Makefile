@@ -8,10 +8,13 @@ SHELL=bash
 
 all: sales-deck.pdf founder-pitch.pdf
 
+sales-deck.pdf founder-pitch.pdf: .latexmkrc
+
 logo.svg: FORCE
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
 	wget --quiet -O "$${temp}" https://www.zerocracy.com/svg/logo.svg
+	test -s "$${temp}"
 	if ! cmp -s "$${temp}" "$@"; then
 		mv "$${temp}" "$@"
 	fi
@@ -20,6 +23,7 @@ palette.css: FORCE
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
 	wget --quiet -O "$${temp}" https://www.zerocracy.com/css/palette.css
+	test -s "$${temp}"
 	if ! cmp -s "$${temp}" "$@"; then
 		mv "$${temp}" "$@"
 	fi
@@ -27,7 +31,9 @@ palette.css: FORCE
 palette.tex: palette.css Makefile
 	temp=$$(mktemp "$@.XXXXXX")
 	trap 'rm -f "$${temp}"' EXIT
-	grep -oE '\.[a-zA-Z0-9_-]+\{color:.[0-9a-fA-F]+' < "$<" | sed -E 's/\.([a-zA-Z0-9_-]+)\{color:.([0-9a-fA-F]+)/\\definecolor{\1}{HTML}{\2}/' > "$${temp}"
+	grep -oE '\.[a-zA-Z0-9_-]+\{color:#([[:xdigit:]]{3}|[[:xdigit:]]{6})([[:space:];}!/]|$$)' < "$<" | \
+	  sed -E 's/\{color:#/ /; s/^\.//; s/[[:space:];}!\/]$$//' | \
+	  awk '{ hex=$$2; if (length(hex) == 3) { gsub(/./, "&&", hex) } printf "\\definecolor{%s}{HTML}{%s}\n", $$1, hex }' > "$$temp"
 	if ! cmp -s "$${temp}" "$@"; then
 		mv "$${temp}" "$@"
 	fi

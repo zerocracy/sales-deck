@@ -24,7 +24,8 @@
 \RequirePackage{setspace}
 \RequirePackage[paperwidth=11in, paperheight=5in]{geometry}
 \RequirePackage{hyperref}
-  \hypersetup{colorlinks=true,allcolors=blue}
+  \hypersetup{colorlinks=true,allcolors=blue,
+    pdflang={en},pdfdisplaydoctitle=true}
 \RequirePackage{xcolor}
   \input{palette.tex}
 \RequirePackage{graphicx}
@@ -41,7 +42,7 @@
 
 \color{black}
 \pagecolor{steel}
-\sffamily
+\renewcommand{\familydefault}{\sfdefault}
 
 \newcommand\pitchFinal{
   \slide{
