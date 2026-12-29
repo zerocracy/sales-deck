@@ -18,6 +18,7 @@ output=${!#}
 output=${output%.tex}.pdf
 if [[ ${FAIL_LATEX:-0} == 1 ]]; then
   printf "incomplete\n" > "$output"
+  touch failed-once
   exit 12
 fi
 printf "complete\n" > "$output"
@@ -33,10 +34,11 @@ case "${!#}" in
 esac
 WGET
 chmod +x bin/wget
-touch sales-deck.tex
+touch .latexmkrc pitch.cls sales-deck.tex
 if FAIL_LATEX=1 make --no-print-directory sales-deck.pdf; then
   echo 'Expected the interrupted PDF build to fail' >&2
   exit 1
 fi
+test -f failed-once
 make --no-print-directory sales-deck.pdf
 test "$(cat sales-deck.pdf)" = complete
